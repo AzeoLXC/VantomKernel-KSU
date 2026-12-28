@@ -132,10 +132,10 @@ jobs:
               gh release delete-asset "$TAG" "$asset" --yes
             done < <(gh release view "$TAG" --json assets --jq '.assets[].name | select(endswith(".sha256"))')
             gh release upload "$TAG" dist/*.zip --clobber
-            gh release edit "$TAG" --notes-file release-notes.md
+            gh release edit "$TAG" --title "VantomKernel $TAG" --notes-file release-notes.md
           else
             gh release create "$TAG" dist/*.zip \
-              --title "$TAG" \
+              --title "VantomKernel $TAG" \
               --notes-file release-notes.md
           fi
 
