@@ -18,6 +18,7 @@ def main():
     parser = argparse.ArgumentParser(description="Integrate BakaSU, SuSFS and NoMount into the sweet kernel tree")
     parser.add_argument("--ksu-repo", default="https://github.com/Baka-SU/BakaSU.git", help="BakaSU git repo")
     parser.add_argument("--ksu-branch", default="main", help="BakaSU git branch or tag")
+    parser.add_argument("--susfs-ref", default="mainline", help="NonGKI SUSFS branch or commit")
     args = parser.parse_args()
 
     kernel_dir = os.getcwd()
@@ -97,7 +98,7 @@ def main():
     # ----------------------------------------------------
     log("Applying the NonGKI kernel-4.14 SuSFS patch...")
     susfs_patch = "/tmp/susfs_patch_to_4.14.patch"
-    patch_url = "https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/mainline/Patches/Patch/susfs_patch_to_4.14.patch"
+    patch_url = f"https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/{args.susfs_ref}/Patches/Patch/susfs_patch_to_4.14.patch"
     ok, out = run_cmd(f"curl -fsSL {patch_url} -o {susfs_patch}")
     if not ok:
         log("Failed to download the NonGKI SuSFS patch")
