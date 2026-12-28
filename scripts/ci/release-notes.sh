@@ -52,11 +52,11 @@ PixelOS Android 17, four builds: \`17\` or \`17qpr2\`, with **KSU** or **noKSU**
 ### Choose your ZIP
 
 - \`$S_KSU_ZIP\` — PixelOS \`seventeen\`, BakaSU + SUSFS + NoMount.
-- \`$S_NO_ZIP\` — PixelOS \`seventeen\`, original upstream kernel, no root stack.
+- \`$S_NO_ZIP\` — PixelOS \`seventeen\`, original kernel + LN8000 fix, no root stack.
 - \`$Q_KSU_ZIP\` — PixelOS \`seventeen-qpr2\`, BakaSU + SUSFS + NoMount.
-- \`$Q_NO_ZIP\` — PixelOS \`seventeen-qpr2\`, original upstream kernel, no root stack.
+- \`$Q_NO_ZIP\` — PixelOS \`seventeen-qpr2\`, original kernel + LN8000 fix, no root stack.
 
-**KSU** also includes the LN8000 charge-pump driver and this repo's tuning. **noKSU** is the original PixelOS source and defconfig with no patches or config changes from this repo, so LN8000 units keep upstream fast-charging behavior.
+Both editions include the LN8000 charge-pump driver. **KSU** adds BakaSU, SUSFS, NoMount, and this repo's tuning. **noKSU** otherwise stays original: no root stack and no tuning changes.
 
 ### Build details
 
