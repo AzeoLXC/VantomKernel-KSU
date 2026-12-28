@@ -26,7 +26,7 @@ for i in "${!BRANCHES[@]}"; do
   source "dist/${label}-KSU.env"
   CHOOSE+="- \`${ZIP_NAME}\` — PixelOS \`${branch}\`, BakaSU + SUSFS + NoMount."$'\n'
   CHECKSUMS+="${ZIP_SHA256}  ${ZIP_NAME}"$'\n'
-  DETAILS+="- \`${label}\`: kernel \`${KERNEL_VERSION}\`, source [${branch}@$(short7 "$KERNEL_HEAD")](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/${KERNEL_HEAD}); BakaSU ${KSU_NAME} (code ${KSU_CODE}) @ $(short7 "${KSU_HEAD:-}"); SUSFS ${SUSFS_VER}, patch $(short12 "${SUSFS_PATCH_SHA256:-}"), hooks $(short12 "${INLINE_HOOK_SHA256:-}"); NoMount ${NOMOUNT_VER} @ $(short7 "${NOMOUNT_HEAD:-}")"$'\n'
+  DETAILS+="- \`${label}\`: kernel \`${KERNEL_VERSION}\`, source [${branch}@$(short7 "$KERNEL_HEAD")](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/${KERNEL_HEAD}); BakaSU ${KSU_NAME%-dirty} (code ${KSU_CODE}) @ $(short7 "${KSU_HEAD:-}"); SUSFS ${SUSFS_VER}, patch $(short12 "${SUSFS_PATCH_SHA256:-}"), hooks $(short12 "${INLINE_HOOK_SHA256:-}"); NoMount ${NOMOUNT_VER} @ $(short7 "${NOMOUNT_HEAD:-}")"$'\n'
 
   if [ -z "$TOOLCHAIN" ]; then
     if [[ "$CLANG_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
@@ -73,6 +73,6 @@ ${CHECKSUMS}\`\`\`
 2. Flash the matching ZIP in a compatible custom recovery, then reboot.
 3. KSU only: install the matching [BakaSU Manager](https://github.com/Baka-SU/BakaSU/releases). The [NoMount metamodule](https://github.com/maxsteeel/nomount/releases) is optional and separate.
 
-Kernel only: no ROM, vendor, recovery, or manager app is included. If it does not boot, restore the backed-up boot image. Details: [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/README.md)
+Kernel only: no ROM, vendor, recovery, or manager app is included. If it does not boot, restore the backed-up boot image. Details: [README]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/README.md)
 EOF
 echo "Wrote release-notes.md"
