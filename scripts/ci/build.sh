@@ -43,19 +43,23 @@ KSU_HEAD=none
 NOMOUNT_HEAD=none
 SUSFS_PATCH_SHA256=none
 INLINE_HOOK_SHA256=none
+SUSFS_UPSTREAM_HEAD=none
 
 # sweet ships with either a BQ2597x or an LN8000 charge pump;
 # upstream only carries the BQ2597x driver. Both editions get LN8000.
 python3 ../scripts/patch/ln8000.py
 
 if [ "$EDITION" = KSU ]; then
+  SUSFS_UPSTREAM_HEAD=$(git ls-remote https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd.git refs/heads/mainline | awk '{print $1}')
+  test -n "$SUSFS_UPSTREAM_HEAD"
   python3 ../scripts/patch/susfs_nomount.py \
     --ksu-repo "$KSU_REPO" \
-    --ksu-branch "$KSU_BRANCH"
+    --ksu-branch "$KSU_BRANCH" \
+    --susfs-ref "$SUSFS_UPSTREAM_HEAD"
 
   # BakaSU uses SUSFS inline hooks for this 4.14 non-GKI kernel.
   curl -fsSL \
-    https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/mainline/Patches/susfs_inline_hook_patches.sh \
+    https://raw.githubusercontent.com/JackA1ltman/NonGKI_Kernel_Build_2nd/${SUSFS_UPSTREAM_HEAD}/Patches/susfs_inline_hook_patches.sh \
     -o /tmp/susfs_inline_hook_patches.sh
   bash /tmp/susfs_inline_hook_patches.sh
 
@@ -188,4 +192,6 @@ GCC64_HEAD=${GCC64_HEAD}
 GCC32_HEAD=${GCC32_HEAD}
 SUSFS_PATCH_SHA256=${SUSFS_PATCH_SHA256}
 INLINE_HOOK_SHA256=${INLINE_HOOK_SHA256}
+KSU_REPO=${KSU_REPO}
+SUSFS_UPSTREAM_HEAD=${SUSFS_UPSTREAM_HEAD}
 EOF
