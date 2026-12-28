@@ -1,4 +1,4 @@
-name: Build BakaSU PixelOS sweet
+name: Build VantomKernel PixelOS sweet
 
 on:
   schedule:
@@ -30,19 +30,33 @@ jobs:
       - name: Compute Build Time and Release Tag
         id: get_meta
         run: |
-          echo "build_time=$(TZ=Asia/Jakarta date '+%Y%m%d_%H%M')" >> "$GITHUB_OUTPUT"
+          echo "build_time=$(TZ=Asia/Jakarta date '+%y%m%d_%H%M')" >> "$GITHUB_OUTPUT"
           echo "release_tag=$(TZ=Asia/Jakarta date '+%y%m%d.%H%M')" >> "$GITHUB_OUTPUT"
 
   build:
-    name: 2. Compile & Package (${{ matrix.variant }})
+    name: 2. Compile & Package (${{ matrix.branch_label }} ${{ matrix.edition }})
     needs: meta
     runs-on: ubuntu-22.04
     strategy:
       fail-fast: false
       matrix:
-        variant: [seventeen, seventeen-qpr2]
+        include:
+          - branch: seventeen
+            branch_label: "17"
+            edition: KSU
+          - branch: seventeen
+            branch_label: "17"
+            edition: noKSU
+          - branch: seventeen-qpr2
+            branch_label: 17qpr2
+            edition: KSU
+          - branch: seventeen-qpr2
+            branch_label: 17qpr2
+            edition: noKSU
     env:
-      VARIANT: ${{ matrix.variant }}
+      BRANCH: ${{ matrix.branch }}
+      BRANCH_LABEL: ${{ matrix.branch_label }}
+      EDITION: ${{ matrix.edition }}
       BUILD_TIME: ${{ needs.meta.outputs.build_time }}
       KSU_BRANCH: ${{ github.event.inputs.ksu_branch || 'main' }}
       KSU_REPO: ${{ github.event.inputs.ksu_repo || 'https://github.com/Baka-SU/BakaSU.git' }}
@@ -67,7 +81,7 @@ jobs:
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: vantomkernel-${{ matrix.variant }}
+          name: vantomkernel-${{ matrix.branch_label }}-${{ matrix.edition }}
           path: dist/
 
   release:
