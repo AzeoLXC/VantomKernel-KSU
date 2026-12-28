@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Render compact release notes for all ten variants from dist/*.env.
-# Required env: GITHUB_SHA, GITHUB_REPOSITORY, GITHUB_SERVER_URL, TAG.
+# Required env: GITHUB_SHA, GITHUB_REPOSITORY, GITHUB_SERVER_URL.
 # Writes release-notes.md in the current directory.
 set -euo pipefail
 
-: "${GITHUB_SHA:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_SERVER_URL:?}" "${TAG:?}"
+: "${GITHUB_SHA:?}" "${GITHUB_REPOSITORY:?}" "${GITHUB_SERVER_URL:?}"
 BUILD_SHORT="${GITHUB_SHA:0:7}"
 short12() { local v="${1:-unknown}"; printf '%s' "${v:0:12}"; }
 commit_link() {
@@ -34,7 +34,6 @@ add_unique() {
 
 BRANCHES=(sixteen sixteen-qpr1 sixteen-qpr2 seventeen seventeen-qpr2)
 LABELS=(16 16qpr1 16qpr2 17 17qpr2)
-DOWNLOADS=""
 SOURCES=""
 CHECKSUMS=""
 COMPONENTS=()
@@ -47,7 +46,6 @@ for i in "${!BRANCHES[@]}"; do
 
   # shellcheck disable=SC1090
   source "dist/${label}-KSU.env"
-  ksu_zip="$ZIP_NAME"
   CHECKSUMS+="${ZIP_SHA256}  ${ZIP_NAME}"$'\n'
   SOURCES+="${label} [${KERNEL_HEAD:0:7}](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/${KERNEL_HEAD}) · "
   add_unique KERNELS "$KERNEL_VERSION"
@@ -62,7 +60,6 @@ for i in "${!BRANCHES[@]}"; do
   # shellcheck disable=SC1090
   source "dist/${label}-noKSU.env"
   CHECKSUMS+="${ZIP_SHA256}  ${ZIP_NAME}"$'\n'
-  DOWNLOADS+="- **${label}** · [KSU]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$ksu_zip) · [noKSU]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$TAG/$ZIP_NAME)"$'\n'
 done
 
 SOURCES="${SOURCES% · }"
@@ -82,9 +79,6 @@ PixelOS 16/17 · 10 builds · KSU/noKSU · LN8000 included
 > [!WARNING]
 > Flash only the build matching your PixelOS branch. Back up your boot image first.
 
-### Download
-
-${DOWNLOADS}
 **KSU** = BakaSU + SUSFS + NoMount + LN8000 + tuning.
 **noKSU** = original kernel + LN8000 only.
 
