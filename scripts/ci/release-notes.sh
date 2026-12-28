@@ -24,7 +24,7 @@ for i in "${!BRANCHES[@]}"; do
 
   # shellcheck disable=SC1090
   source "dist/${label}-KSU.env"
-  CHOOSE+="- \`${ZIP_NAME}\` — PixelOS \`${branch}\`, BakaSU + SUSFS + NoMount."$'\n'
+  CHOOSE+="- \`${ZIP_NAME}\` — PixelOS \`${branch}\`, BakaSU + SUSFS + NoMount + LN8000."$'\n'
   CHECKSUMS+="${ZIP_SHA256}  ${ZIP_NAME}"$'\n'
   DETAILS+="- \`${label}\`: kernel \`${KERNEL_VERSION}\`, source [${branch}@$(short7 "$KERNEL_HEAD")](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/${KERNEL_HEAD}); BakaSU ${KSU_NAME%-dirty} (code ${KSU_CODE}) @ $(short7 "${KSU_HEAD:-}"); SUSFS ${SUSFS_VER}, patch $(short12 "${SUSFS_PATCH_SHA256:-}"), hooks $(short12 "${INLINE_HOOK_SHA256:-}"); NoMount ${NOMOUNT_VER} @ $(short7 "${NOMOUNT_HEAD:-}")"$'\n'
 
