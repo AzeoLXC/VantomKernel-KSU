@@ -44,11 +44,11 @@ NOMOUNT_HEAD=none
 SUSFS_PATCH_SHA256=none
 INLINE_HOOK_SHA256=none
 
-if [ "$EDITION" = KSU ]; then
-  # sweet ships with either a BQ2597x or an LN8000 charge pump;
-  # upstream only carries the BQ2597x driver.
-  python3 ../scripts/patch/ln8000.py
+# sweet ships with either a BQ2597x or an LN8000 charge pump;
+# upstream only carries the BQ2597x driver. Both editions get LN8000.
+python3 ../scripts/patch/ln8000.py
 
+if [ "$EDITION" = KSU ]; then
   python3 ../scripts/patch/susfs_nomount.py \
     --ksu-repo "$KSU_REPO" \
     --ksu-branch "$KSU_BRANCH"
@@ -113,6 +113,9 @@ if [ "$EDITION" = KSU ]; then
     --set-str CONFIG_DEFAULT_TCP_CONG "bbr" \
     -e CONFIG_NET_SCH_FQ \
     -d CONFIG_PROFILING
+else
+  # noKSU stays original apart from the LN8000 hardware fix.
+  scripts/config --file out/.config -e CONFIG_CHARGER_LN8000
 fi
 
 make O=out ARCH=arm64 olddefconfig
@@ -127,9 +130,11 @@ if [ "$EDITION" = KSU ]; then
     exit 1
   }
 else
-  # noKSU is the original upstream source and defconfig: no root stack,
-  # no LN8000 port, and no config changes from this repository.
-  for config in CONFIG_KSU CONFIG_KSU_SUSFS CONFIG_NOMOUNT CONFIG_CHARGER_LN8000; do
+  grep -q '^CONFIG_CHARGER_LN8000=y$' out/.config || {
+    echo "CONFIG_CHARGER_LN8000 was not enabled; LN8000 sweet units would lose fast charging."
+    exit 1
+  }
+  for config in CONFIG_KSU CONFIG_KSU_SUSFS CONFIG_NOMOUNT; do
     if grep -q "^${config}=y$" out/.config; then
       echo "${config} must not be enabled in the noKSU variant."
       exit 1
