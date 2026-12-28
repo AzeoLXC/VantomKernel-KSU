@@ -1,11 +1,12 @@
 # VantomKernel for Redmi Note 10 Pro (`sweet`)
 
-A PixelOS Android 17 kernel for `sweet`, built in four variants:
-`17` or `17qpr2`, each with **KSU** or **noKSU**.
+A PixelOS Android 16 and 17 kernel for `sweet`, built in ten
+variants: `16`, `16qpr1`, `16qpr2`, `17`, or `17qpr2`, each with
+**KSU** or **noKSU**.
 
 > [!WARNING]
-> Only for Redmi Note 10 Pro (`sweet`) running PixelOS Android 17.
-> Do not flash on MIUI/HyperOS, another Android release, or another
+> Only for Redmi Note 10 Pro (`sweet`) running the matching PixelOS
+> branch. Do not flash on MIUI/HyperOS, another ROM, or another
 > phone. Back up your boot image before flashing.
 
 ## Choose your build
@@ -14,14 +15,12 @@ Download from [Releases](https://github.com/AzeoLXC/openela-VantomKernel-KSU/rel
 File names look like this:
 
 ```text
-VantomKernel-sweet-17-KSU-YYMMDD_HHMM.zip
-VantomKernel-sweet-17-noKSU-YYMMDD_HHMM.zip
-VantomKernel-sweet-17qpr2-KSU-YYMMDD_HHMM.zip
-VantomKernel-sweet-17qpr2-noKSU-YYMMDD_HHMM.zip
+VantomKernel-sweet-<branch>-<KSU|noKSU>-YYMMDD_HHMM.zip
 ```
 
-- **`17`** is for PixelOS `seventeen`; **`17qpr2`** is for
-  PixelOS `seventeen-qpr2`. Match your ROM branch.
+- **Branch labels:** `16` = PixelOS `sixteen`, `16qpr1` =
+  `sixteen-qpr1`, `16qpr2` = `sixteen-qpr2`, `17` = `seventeen`,
+  and `17qpr2` = `seventeen-qpr2`. Match your ROM branch.
 - **`KSU`** includes BakaSU root, SUSFS, NoMount, the LN8000
   charge-pump driver, and this repo's tuning.
 - **`noKSU`** is the original PixelOS kernel with only the LN8000
@@ -86,7 +85,7 @@ matching ZIP and recheck manager compatibility for KSU builds.
 ## Releases
 
 Builds run weekly and can also be started manually. Each release
-contains all four ZIPs, SHA-256 checksums, kernel source commits,
+contains all ten ZIPs, SHA-256 checksums, kernel source commits,
 component versions and dependency heads for KSU builds, and compact
 install notes.
 
