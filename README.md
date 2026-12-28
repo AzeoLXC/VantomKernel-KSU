@@ -24,9 +24,9 @@ VantomKernel-sweet-17qpr2-noKSU-YYMMDD_HHMM.zip
   PixelOS `seventeen-qpr2`. Match your ROM branch.
 - **`KSU`** includes BakaSU root, SUSFS, NoMount, the LN8000
   charge-pump driver, and this repo's tuning.
-- **`noKSU`** is the original PixelOS kernel source and defconfig:
-  no root, no SUSFS, no NoMount, no metamodule support, and no
-  patches or config changes from this repo.
+- **`noKSU`** is the original PixelOS kernel with only the LN8000
+  charge-pump fix added: no root, no SUSFS, no NoMount, no
+  metamodule support, and no tuning changes.
 
 The installer checks the `sweet` codename, but it cannot verify your
 ROM branch or root choice. Double-check both before flashing.
@@ -55,8 +55,8 @@ charge-pump chip. PixelOS source only carries the BQ2597x driver, so
 LN8000 units can get connect-and-drop fast charging on the original
 kernel.
 
-The **KSU** build includes both drivers. The **noKSU** build stays
-original, so it keeps upstream charging behavior.
+Both **KSU** and **noKSU** builds include both drivers, so fast
+charging works on either hardware variant.
 
 ## Install
 
@@ -80,8 +80,8 @@ matching ZIP and recheck manager compatibility for KSU builds.
   manager version matches the release notes.
 - **A module misbehaves:** disable it in BakaSU Manager, reboot, and
   test again before blaming the kernel.
-- **Fast charging drops on noKSU:** expected on LN8000 units; use the
-  KSU build if you need the added LN8000 driver.
+- **Fast charging drops:** confirm the ZIP branch matches your ROM
+  and check the charger and cable before changing kernels.
 
 ## Releases
 
