@@ -8,6 +8,22 @@ set -euo pipefail
 BUILD_SHORT="${GITHUB_SHA:0:7}"
 short7() { local v="${1:-unknown}"; printf '%s' "${v:0:7}"; }
 short12() { local v="${1:-unknown}"; printf '%s' "${v:0:12}"; }
+commit_link() {
+  local repo="${1%.git}" head="${2:-unknown}"
+  if [[ "$head" =~ ^[0-9a-f]{40}$ ]]; then
+    printf '[%s](%s/commit/%s)' "${head:0:7}" "$repo" "$head"
+  else
+    printf '%s' "${head:0:7}"
+  fi
+}
+file_link() {
+  local label="$1" repo="$2" head="${3:-unknown}" path="$4"
+  if [[ "$head" =~ ^[0-9a-f]{40}$ ]]; then
+    printf '[%s](%s/blob/%s/%s)' "$label" "$repo" "$head" "$path"
+  else
+    printf '%s' "$label"
+  fi
+}
 
 BRANCHES=(sixteen sixteen-qpr1 sixteen-qpr2 seventeen seventeen-qpr2)
 LABELS=(16 16qpr1 16qpr2 17 17qpr2)
@@ -26,16 +42,16 @@ for i in "${!BRANCHES[@]}"; do
   source "dist/${label}-KSU.env"
   CHOOSE+="- \`${ZIP_NAME}\` — PixelOS \`${branch}\`, BakaSU + SUSFS + NoMount + LN8000."$'\n'
   CHECKSUMS+="${ZIP_SHA256}  ${ZIP_NAME}"$'\n'
-  DETAILS+="- \`${label}\`: kernel \`${KERNEL_VERSION}\`, source [${branch}@$(short7 "$KERNEL_HEAD")](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/${KERNEL_HEAD}); BakaSU ${KSU_NAME%-dirty} (code ${KSU_CODE}) @ $(short7 "${KSU_HEAD:-}"); SUSFS ${SUSFS_VER}, patch $(short12 "${SUSFS_PATCH_SHA256:-}"), hooks $(short12 "${INLINE_HOOK_SHA256:-}"); NoMount ${NOMOUNT_VER} @ $(short7 "${NOMOUNT_HEAD:-}")"$'\n'
+  DETAILS+="- \`${label}\`: kernel \`${KERNEL_VERSION}\`, source [${branch}@$(short7 "$KERNEL_HEAD")](https://github.com/PixelOS-Devices/android_kernel_xiaomi_sm6150/commit/${KERNEL_HEAD}); BakaSU ${KSU_NAME%-dirty} (code ${KSU_CODE}) @ $(commit_link "${KSU_REPO:-https://github.com/Baka-SU/BakaSU}" "${KSU_HEAD:-}"); SUSFS ${SUSFS_VER} @ $(commit_link https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd "${SUSFS_UPSTREAM_HEAD:-}"), $(file_link "patch $(short12 "${SUSFS_PATCH_SHA256:-}")" https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd "${SUSFS_UPSTREAM_HEAD:-}" Patches/Patch/susfs_patch_to_4.14.patch), $(file_link "hooks $(short12 "${INLINE_HOOK_SHA256:-}")" https://github.com/JackA1ltman/NonGKI_Kernel_Build_2nd "${SUSFS_UPSTREAM_HEAD:-}" Patches/susfs_inline_hook_patches.sh); NoMount ${NOMOUNT_VER} @ $(commit_link https://github.com/maxsteeel/nomount "${NOMOUNT_HEAD:-}")"$'\n'
 
   if [ -z "$TOOLCHAIN" ]; then
     if [[ "$CLANG_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
-      TOOLCHAIN="ZyC Clang ${CLANG_VERSION} ([llvm-project@${CLANG_COMMIT:0:7}](https://github.com/llvm/llvm-project/commit/${CLANG_COMMIT}))"
+      TOOLCHAIN="[ZyC Clang ${CLANG_VERSION}](https://github.com/ZyCromerZ/Clang/releases/tag/17.0.0-20230725-release) ([llvm-project@${CLANG_COMMIT:0:7}](https://github.com/llvm/llvm-project/commit/${CLANG_COMMIT}))"
     else
-      TOOLCHAIN="ZyC Clang ${CLANG_VERSION}"
+      TOOLCHAIN="[ZyC Clang ${CLANG_VERSION}](https://github.com/ZyCromerZ/Clang/releases/tag/17.0.0-20230725-release)"
     fi
-    GCC="arm64 $(short7 "${GCC64_HEAD:-}"), arm $(short7 "${GCC32_HEAD:-}")"
-    AK3="$(short7 "${AK3_HEAD:-}")"
+    GCC="arm64 $(commit_link https://github.com/greenforce-project/gcc-arm64 "${GCC64_HEAD:-}"), arm $(commit_link https://github.com/greenforce-project/gcc-arm "${GCC32_HEAD:-}")"
+    AK3="$(commit_link https://github.com/osm0sis/AnyKernel3 "${AK3_HEAD:-}")"
   fi
 
   # shellcheck disable=SC1090
@@ -55,7 +71,7 @@ PixelOS Android 16 and 17, ten builds: \`16\`, \`16qpr1\`, \`16qpr2\`, \`17\`, o
 ### Choose your ZIP
 
 ${CHOOSE}
-Both editions include the LN8000 charge-pump driver. **KSU** adds BakaSU, SUSFS, NoMount, and this repo's tuning. **noKSU** otherwise stays original: no root stack and no tuning changes.
+Both editions include the LN8000 charge-pump driver ([source@8ad4a0a](https://github.com/MasMasBertelur/los_kernel_xiaomi_sm6150/commit/8ad4a0adf65f7c56d777981cf4f9ae2652edea7f)). **KSU** adds BakaSU, SUSFS, NoMount, and this repo's tuning. **noKSU** otherwise stays original: no root stack and no tuning changes.
 
 ### Build details
 
