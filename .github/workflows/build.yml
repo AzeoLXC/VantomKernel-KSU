@@ -41,6 +41,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - branch: sixteen
+            branch_label: "16"
+            edition: KSU
+          - branch: sixteen
+            branch_label: "16"
+            edition: noKSU
+          - branch: sixteen-qpr1
+            branch_label: 16qpr1
+            edition: KSU
+          - branch: sixteen-qpr1
+            branch_label: 16qpr1
+            edition: noKSU
+          - branch: sixteen-qpr2
+            branch_label: 16qpr2
+            edition: KSU
+          - branch: sixteen-qpr2
+            branch_label: 16qpr2
+            edition: noKSU
           - branch: seventeen
             branch_label: "17"
             edition: KSU
