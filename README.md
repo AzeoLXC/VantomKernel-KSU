@@ -11,7 +11,7 @@ variants: `16`, `16qpr1`, `16qpr2`, `17`, or `17qpr2`, each with
 
 ## Choose your build
 
-Download from [Releases](https://github.com/AzeoLXC/openela-VantomKernel-KSU/releases).
+Download from [Releases](https://github.com/AzeoLXC/VantomKernel-KSU/releases).
 File names look like this:
 
 ```text
