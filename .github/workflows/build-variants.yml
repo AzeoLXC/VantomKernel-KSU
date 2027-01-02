@@ -65,7 +65,7 @@ jobs:
       KSU_REPO: ${{ inputs.ksu_repo }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Build Dependencies
         run: |
@@ -82,7 +82,7 @@ jobs:
         run: bash scripts/ci/package.sh
 
       - name: Upload Build Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vantomkernel-${{ matrix.branch_label }}-${{ matrix.edition }}
           path: dist/
