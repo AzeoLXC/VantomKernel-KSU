@@ -1,0 +1,89 @@
+name: Build Variants
+
+on:
+  workflow_call:
+    inputs:
+      build_time:
+        required: true
+        type: string
+      ksu_branch:
+        required: false
+        default: main
+        type: string
+      ksu_repo:
+        required: false
+        default: https://github.com/Baka-SU/BakaSU.git
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 2. Compile & Package (${{ matrix.branch_label }} ${{ matrix.edition }})
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - branch: sixteen
+            branch_label: "16"
+            edition: KSU
+          - branch: sixteen
+            branch_label: "16"
+            edition: noKSU
+          - branch: sixteen-qpr1
+            branch_label: 16qpr1
+            edition: KSU
+          - branch: sixteen-qpr1
+            branch_label: 16qpr1
+            edition: noKSU
+          - branch: sixteen-qpr2
+            branch_label: 16qpr2
+            edition: KSU
+          - branch: sixteen-qpr2
+            branch_label: 16qpr2
+            edition: noKSU
+          - branch: seventeen
+            branch_label: "17"
+            edition: KSU
+          - branch: seventeen
+            branch_label: "17"
+            edition: noKSU
+          - branch: seventeen-qpr2
+            branch_label: 17qpr2
+            edition: KSU
+          - branch: seventeen-qpr2
+            branch_label: 17qpr2
+            edition: noKSU
+    env:
+      BRANCH: ${{ matrix.branch }}
+      BRANCH_LABEL: ${{ matrix.branch_label }}
+      EDITION: ${{ matrix.edition }}
+      BUILD_TIME: ${{ inputs.build_time }}
+      KSU_BRANCH: ${{ inputs.ksu_branch }}
+      KSU_REPO: ${{ inputs.ksu_repo }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update -y
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            aria2 bc bison build-essential ca-certificates cpio curl flex git \
+            libc6-dev libelf-dev libssl-dev make openssl python3 \
+            python-is-python3 zlib1g-dev ccache zip jq
+
+      - name: Build Kernel
+        run: bash scripts/ci/build.sh
+
+      - name: Package with AnyKernel3
+        run: bash scripts/ci/package.sh
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vantomkernel-${{ matrix.branch_label }}-${{ matrix.edition }}
+          path: dist/
+
