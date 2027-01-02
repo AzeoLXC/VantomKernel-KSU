@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      ksu_branch:
+        description: "BakaSU branch to checkout"
+        required: false
+        default: "main"
+        type: string
+      ksu_repo:
+        description: "BakaSU repository"
+        required: false
+        default: "https://github.com/Baka-SU/BakaSU.git"
+        type: string
+  push:
+    tags:
+      - "[0-9][0-9][0-9][0-9][0-9][0-9].[0-9][0-9][0-9][0-9]"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  meta:
+    name: 1. Release Metadata
+    runs-on: ubuntu-22.04
+    outputs:
+      build_time: ${{ steps.get_meta.outputs.build_time }}
+      release_tag: ${{ steps.get_meta.outputs.release_tag }}
+    steps:
+      - name: Compute Release Tag
+        id: get_meta
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+            ref_type=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.type)
+            ref_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq .object.sha)
+            if [ "$ref_type" != tag ]; then
+              echo "Release tag must be an annotated signed tag."
+              exit 1
+            fi
+            verified=$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$ref_sha" --jq .verification.verified)
+            if [ "$verified" != true ]; then
+              echo "Release tag signature is not verified."
+              exit 1
+            fi
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag already exists."
+              exit 1
+            fi
+          else
+            tag=$(TZ=Asia/Jakarta date '+%y%m%d.%H%M')
+          fi
+          echo "release_tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "build_time=${tag/./_}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: 2. Compile & Package
+    needs: meta
+    uses: ./.github/workflows/build-variants.yml
+    with:
+      build_time: ${{ needs.meta.outputs.build_time }}
+      ksu_branch: ${{ github.event.inputs.ksu_branch || 'main' }}
+      ksu_repo: ${{ github.event.inputs.ksu_repo || 'https://github.com/Baka-SU/BakaSU.git' }}
+
+  release:
+    name: 3. Publish GitHub Release
+    needs: [meta, build]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ needs.meta.outputs.release_tag }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vantomkernel-*
+          path: dist
+          merge-multiple: true
+
+      - name: Render Release Notes
+        run: bash scripts/ci/release-notes.sh
+
+      - name: Publish Release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            while IFS= read -r asset; do
+              [ -n "$asset" ] || continue
+              gh release delete-asset "$TAG" "$asset" --yes
+            done < <(gh release view "$TAG" --json assets --jq '.assets[].name | select(endswith(".sha256"))')
+            gh release upload "$TAG" dist/*.zip --clobber
+            gh release edit "$TAG" --title "$TAG" --notes-file release-notes.md
+          else
+            gh release create "$TAG" dist/*.zip \
+              --title "$TAG" \
+              --notes-file release-notes.md
+          fi
+
+  notify:
+    name: 4. Telegram Push Notification
+    needs: [meta, build, release]
+    if: always()
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Send Notification to Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BUILD_STATUS: ${{ needs.release.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.meta.outputs.release_tag }}
+          RELEASE_TAG: ${{ needs.meta.outputs.release_tag }}
+        run: bash scripts/ci/notify.sh
