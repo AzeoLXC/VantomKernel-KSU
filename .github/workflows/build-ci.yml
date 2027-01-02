@@ -1,0 +1,32 @@
+name: Build CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  meta:
+    name: 1. Build Metadata
+    runs-on: ubuntu-22.04
+    outputs:
+      build_time: ${{ steps.get_meta.outputs.build_time }}
+    steps:
+      - name: Compute Build Time
+        id: get_meta
+        run: echo "build_time=$(TZ=Asia/Jakarta date '+%y%m%d_%H%M')" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: 2. Compile & Package
+    needs: meta
+    uses: ./.github/workflows/build-variants.yml
+    with:
+      build_time: ${{ needs.meta.outputs.build_time }}
